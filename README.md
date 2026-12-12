@@ -28,7 +28,7 @@ Here are the key tools and features provided:
 3. **GitHub Actions.** Repo metadata sync, package build and publish.
 4. **Dependabot.**:
 5. **VS Code Settings.** Formatting, import completion, and the ty extension recommendation.
-6. **ty.** Strict type checking, including the opt-in rules, and a `py.typed` marker so downstream checkers see the published types.
+6. **ty.** Strict type checking in `ty.toml`, including the opt-in rules, and a `py.typed` marker so downstream checkers see the published types.
 7. **CLI Script Hook.** Remove if you aren't publishing a package with a CLI.
 8. **LLM IDE Rules.** Optional setup for better AI-assisted development with GitHub Copilot, Cursor, etc. `just setup` explodes `instructions.md` into IDE-specific rule files when that file is present.
 9. **GitHub Configuration.** `just` recipes to configure your GitHub repo.
