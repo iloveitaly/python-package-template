@@ -1,8 +1,11 @@
 # ports are not exposed locally, instead dynamic orb domains are used to avoid clobbering localhost ports
 services:
   # port 5432
+  # Pin the current major. postgres:latest jumps majors, and PostgreSQL 18+
+  # stores data under /var/lib/postgresql/<major>/docker. Keep the volume on
+  # /var/lib/postgresql so a later major can pg_upgrade --link.
   postgres:
-    image: postgres:latest
+    image: postgres:19
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: password
@@ -21,7 +24,7 @@ services:
 
   # port 6379
   redis:
-    image: redis:latest
+    image: redis:8.12
     restart: always
     ports:
       - ${CI:+6379}:6379
