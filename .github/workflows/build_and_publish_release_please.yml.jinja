@@ -7,7 +7,6 @@ on:
   pull_request: {}
 
 env:
-  # uv does not read PIP_*; these cover flaky index reads during sync and publish
   UV_HTTP_TIMEOUT: 60
   UV_HTTP_RETRIES: 5
 {% if include_postgres %}
