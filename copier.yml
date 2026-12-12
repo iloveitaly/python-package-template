@@ -81,11 +81,12 @@ is_cli_tool:
   help: Does this project provide a CLI tool?
   default: true
 
+# /LICENSE is not listed. The static LICENSE is skipped because LICENSE.jinja
+# exists beside it; generated projects receive the rendered license.
 _exclude:
   - TODO
   - /.git
   - /CHANGELOG.md
-  - /LICENSE
   - /uv.lock
   - /mise.lock
   - /metadata.json
