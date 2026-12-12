@@ -23,14 +23,14 @@ uv tool run --with jinja2_shell_extension copier@latest copy --trust --vcs-ref=H
 
 Here are the key tools and features provided:
 
-1. **`uv`**. Configured in the `.envrc` file with `layout uv`.
+1. **`mise` and `uv`**. `mise.toml` installs the current stable Python (3.15), plus uv, direnv, gitleaks, and just. Mise creates and activates the uv virtualenv. Generated packages still declare `requires-python = ">=3.13"` and CI tests 3.13 through 3.15.
 2. **Justfile**. Provides commands for setting up (`just setup`) and cleaning (`just clean`) the project environment. CLI projects also include `just install_editable` to install the checkout globally and update existing mise installations.
 3. **GitHub Actions.** Repo metadata sync, package build and publish.
-4. **Dependabot.**:
-5. **VS Code Settings.** Formatting, import completion, and the ty extension recommendation.
+4. **Dependabot.** Weekly updates for GitHub Actions, uv, and Docker Compose.
+5. **VS Code Settings.** Formatting, import completion, and the ty and Ruff extension recommendations.
 6. **ty.** Strict type checking in `ty.toml`, including the opt-in rules, and a `py.typed` marker so downstream checkers see the published types.
 7. **CLI Script Hook.** Remove if you aren't publishing a package with a CLI.
-8. **LLM IDE Rules.** Optional setup for better AI-assisted development with GitHub Copilot, Cursor, etc. `just setup` explodes `instructions.md` into IDE-specific rule files when that file is present.
+8. **LLM IDE Rules.** Optional setup for better AI-assisted development with GitHub Copilot, Cursor, etc. `just setup` explodes `instructions.md` into IDE-specific rule files and refreshes ignore entries when that file is present.
 9. **GitHub Configuration.** `just` recipes to configure your GitHub repo.
 10. **Gitleaks.** Installed via mise and run as part of `just lint` to scan git history for secrets. `just gitleaks_baseline` writes `.gitleaksignore` from current findings.
 

@@ -11,9 +11,8 @@ permissions:
   contents: write
 
 env:
-  # avoid build failures due to flaky pypi
-  PIP_DEFAULT_TIMEOUT: 60
-  PIP_RETRIES: 5
+  UV_HTTP_TIMEOUT: 60
+  UV_HTTP_RETRIES: 5
 {% if include_postgres %}
   DATABASE_HOST: localhost
   REDIS_HOST: localhost
@@ -45,7 +44,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python-version: ["3.15", "3.14", "3.13", "3.12"]
+        python-version: ["3.15", "3.14", "3.13"]
     runs-on: ${{"{{"}} matrix.os {{"}}"}}
     steps:
       - uses: actions/checkout@v7
@@ -68,9 +67,11 @@ jobs:
   build-and-publish:
     needs: matrix-test
     runs-on: ubuntu-latest
+    # Version bumps and publishes belong on the default branch, not on pull requests.
+    if: github.event_name == 'push'
     permissions:
       id-token: write
-      contents: read
+      contents: write
 {% if publish_docker_image %}
       packages: write
 {% endif %}

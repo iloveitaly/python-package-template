@@ -12,8 +12,8 @@ setup:
     uv venv --allow-existing && uv sync
     # Calling the CLI tool installs a .pth file into the virtualenv for nice tracebacks
     uv run beautiful-traceback
-    # Keep IDE-specific rule files in sync with instructions.md
-    if [ -f instructions.md ]; then uvx llm-ide-rules explode; fi
+    # Keep IDE-specific rule files and ignore entries in sync with instructions.md
+    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores; fi
     @echo "activate: source ./.venv/bin/activate"
 
 {% endraw %}
@@ -23,7 +23,7 @@ setup:
 [script]
 install_editable:
     command -v jq >/dev/null
-    metadata=$(uv run --no-project --python '>=3.12' python -c 'import json, tomllib; from pathlib import Path; p = tomllib.loads(Path("pyproject.toml").read_text())["project"]; print(json.dumps({"name": p["name"], "scripts": list(p.get("scripts", {}))}))')
+    metadata=$(uv run --no-project --python '>=3.13' python -c 'import json, tomllib; from pathlib import Path; p = tomllib.loads(Path("pyproject.toml").read_text())["project"]; print(json.dumps({"name": p["name"], "scripts": list(p.get("scripts", {}))}))')
     package=$(echo "$metadata" | jq -r '.name')
     # Python distribution names are normalized for uv/pipx environment directories.
     env_name=$(echo "$package" | tr '[:upper:]' '[:lower:]' | sed -E 's/[-_.]+/-/g')
@@ -69,11 +69,20 @@ docker_down:
 [script]
 [arg("bump_constraints", long="bump-constraints", value="true", help="Bump pyproject.toml minimum constraints using uv-bump")]
 upgrade bump_constraints="false":
-    mise self-update --yes
+    # A system-managed mise binary (for example /usr/local/bin/mise) cannot replace itself.
+    # Keep going so tool and dependency upgrades still run.
+    mise self-update --yes || echo "mise self-update skipped"
     # Upgrade keeps the backend recorded in mise.lock. Switch first so the bump installs from the registry's current backend.
     mise backends switch --yes
     mise upgrade --yes --local
+    # Upgrade rewrites the current platform. Lock refreshes the other lockfile_platforms entries.
+    mise lock
     uv sync --all-groups --all-extras -U
+
+    # Re-explode local instructions.md. Do not re-download; download's default repo
+    # is not the python-package-prompts repo this template copies from, and a
+    # download would replace project-specific edits.
+    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores; fi
 
     if [ "{{bump_constraints}}" = "true" ]; then
         echo "Bumping pyproject.toml minimum constraints with uv-bump..."
