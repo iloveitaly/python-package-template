@@ -27,11 +27,12 @@ Here are the key tools and features provided:
 2. **Justfile**. Provides commands for setting up (`just setup`) and cleaning (`just clean`) the project environment. CLI projects also include `just install_editable` to install the checkout globally and update existing mise installations.
 3. **GitHub Actions.** Repo metadata sync, package build and publish.
 4. **Dependabot.**:
-5. **VS Code Settings.** Some important py config that is hard to figure out sometimes.
-6. **CLI Script Hook.** Remove if you aren't publishing a package with a CLI.
-7. **LLM IDE Rules.** Optional setup for better AI-assisted development with GitHub Copilot, Cursor, etc. `just setup` explodes `instructions.md` into IDE-specific rule files when that file is present.
-8. **GitHub Configuration.** `just` recipes to configure your GitHub repo.
-9. **Gitleaks.** Installed via mise and run as part of `just lint` to scan git history for secrets. `just gitleaks_baseline` writes `.gitleaksignore` from current findings.
+5. **VS Code Settings.** Formatting, import completion, and the ty extension recommendation.
+6. **ty.** Strict type checking, including the opt-in rules, and a `py.typed` marker so downstream checkers see the published types.
+7. **CLI Script Hook.** Remove if you aren't publishing a package with a CLI.
+8. **LLM IDE Rules.** Optional setup for better AI-assisted development with GitHub Copilot, Cursor, etc. `just setup` explodes `instructions.md` into IDE-specific rule files when that file is present.
+9. **GitHub Configuration.** `just` recipes to configure your GitHub repo.
+10. **Gitleaks.** Installed via mise and run as part of `just lint` to scan git history for secrets. `just gitleaks_baseline` writes `.gitleaksignore` from current findings.
 
 ## User Prompts
 

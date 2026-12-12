@@ -1,0 +1,22 @@
+"""Static checks that public signatures stay explicit.
+
+Pytest does not collect this module: nothing here is named test_*.
+ty still checks it.
+"""
+
+from typing import assert_type
+
+import {{ project_name_snake_case }}
+{% if is_cli_tool -%}
+from {{ project_name_snake_case }} import main
+{% endif -%}
+from {{ project_name_snake_case }}.version import get_version, is_local_source_checkout
+
+
+def check_public_api() -> None:
+    assert_type({{ project_name_snake_case }}.__version__, str)
+    assert_type(get_version(), str)
+    assert_type(is_local_source_checkout(), bool)
+{% if is_cli_tool %}
+    assert_type(main(), None)
+{% endif -%}
