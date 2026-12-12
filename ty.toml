@@ -45,7 +45,7 @@ unsupported-dynamic-base = "warn"
 
 # invalid-legacy-positional-parameter stays off. It flags `__`-prefixed
 # parameters that are not using the obsolete PEP 484 positional-only convention.
-# This template targets Python 3.12+, which has `/` for that.
+# This template targets Python 3.13+, which has `/` for that.
 
 [src]
 # Scratch and sample code. Gitignored paths such as .venv and tmp are already skipped.

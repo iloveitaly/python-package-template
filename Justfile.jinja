@@ -23,7 +23,7 @@ setup:
 [script]
 install_editable:
     command -v jq >/dev/null
-    metadata=$(uv run --no-project --python '>=3.12' python -c 'import json, tomllib; from pathlib import Path; p = tomllib.loads(Path("pyproject.toml").read_text())["project"]; print(json.dumps({"name": p["name"], "scripts": list(p.get("scripts", {}))}))')
+    metadata=$(uv run --no-project --python '>=3.13' python -c 'import json, tomllib; from pathlib import Path; p = tomllib.loads(Path("pyproject.toml").read_text())["project"]; print(json.dumps({"name": p["name"], "scripts": list(p.get("scripts", {}))}))')
     package=$(echo "$metadata" | jq -r '.name')
     # Python distribution names are normalized for uv/pipx environment directories.
     env_name=$(echo "$package" | tr '[:upper:]' '[:lower:]' | sed -E 's/[-_.]+/-/g')
