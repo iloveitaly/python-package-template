@@ -37,7 +37,6 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - uses: iloveitaly/github-action-direnv-load-and-mask@master
       - run: uv build
       - run: uv publish
 
@@ -96,7 +95,6 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - uses: iloveitaly/github-action-direnv-load-and-mask@master
       - run: uv sync
       - run: just lint
 
@@ -111,8 +109,9 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - uses: iloveitaly/github-action-direnv-load-and-mask@master{% if include_postgres %}
-      - run: docker compose up -d --wait{% endif %}
+{% if include_postgres %}
+      - run: docker compose up -d --wait
+{% endif %}
       - run: uv sync
 
       # `uv run` prefix is required since the venv is not activated
