@@ -23,7 +23,7 @@ uv tool run --with jinja2_shell_extension copier@latest copy --trust --vcs-ref=H
 
 Here are the key tools and features provided:
 
-1. **`mise` and `uv`**. `mise.toml` installs the current stable Python (3.15), plus uv, direnv, gitleaks, and just. Mise creates and activates the uv virtualenv. Generated packages still declare `requires-python = ">=3.13"` and CI tests 3.13 through 3.15.
+1. **`mise` and `uv`**. `mise.toml` installs the current stable Python (3.15), plus uv, gitleaks, and just. Mise creates and activates the project virtualenv (`python.uv_venv_auto`). Shared environment variables live in `[env]` in `mise.toml`; machine-specific values go in gitignored `mise.local.toml` (`just setup` copies `mise.local.example.toml` into place). Generated packages still declare `requires-python = ">=3.13"` and CI tests 3.13 through 3.15.
 2. **Justfile**. Provides commands for setting up (`just setup`) and cleaning (`just clean`) the project environment. CLI projects also include `just install_editable` to install the checkout globally and update existing mise installations.
 3. **GitHub Actions.** Repo metadata sync, package build and publish.
 4. **Dependabot.** Weekly updates for GitHub Actions, uv, and Docker Compose.
