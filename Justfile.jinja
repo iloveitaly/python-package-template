@@ -14,7 +14,6 @@ setup:
     uv run beautiful-traceback
     # Keep IDE-specific rule files and ignore entries in sync with instructions.md
     if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores; fi
-    @echo "activate: source ./.venv/bin/activate"
 
 {% endraw %}
 {% if is_cli_tool %}
@@ -57,13 +56,16 @@ install_editable:
     done
 
 {% endif %}
-{% raw %}
+{% if include_postgres %}
 # Start docker services
 docker_up:
     docker compose up -d --wait
 
 docker_down:
-	docker compose down
+    docker compose down
+
+{% endif %}
+{% raw %}
 
 # Switch stale mise backends, upgrade tool versions and python dependencies, and optionally bump pyproject.toml constraints
 [script]
