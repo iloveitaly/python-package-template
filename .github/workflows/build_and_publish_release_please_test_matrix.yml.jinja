@@ -7,7 +7,7 @@ on:
   pull_request: {}
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   UV_HTTP_TIMEOUT: 60
@@ -28,11 +28,12 @@ jobs:
         with:
           # full history so `gitleaks git` in `just lint` can scan every commit
           fetch-depth: 0
+          persist-credentials: false
       - uses: jdx/mise-action@v5
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - run: uv sync
+      - run: uv sync --locked
       - run: just lint
 
   matrix-test:
@@ -46,6 +47,8 @@ jobs:
     runs-on: ${{"{{"}} matrix.os {{"}}"}}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@v5
         with:
           bootstrap: true
@@ -56,7 +59,7 @@ jobs:
 {% if include_postgres %}
       - run: docker compose up -d --wait
 {% endif %}
-      - run: uv sync
+      - run: uv sync --locked
 {% if is_cli_tool %}
       - name: Check CLI
         run: uv run ${{"{{"}} github.event.repository.name {{"}}"}} --help
@@ -123,7 +126,7 @@ jobs:
           password: ${{"{{"}} secrets.GITHUB_TOKEN {{"}}"}}
 
       - name: Build and push Docker image
-        uses: iloveitaly/github-action-railpack@master
+        uses: iloveitaly/github-action-railpack@f4c3d22446c5bda92261727f3dbb352eadeab7a3 # master
         with:
           push: true
           platforms: linux/amd64,linux/arm64

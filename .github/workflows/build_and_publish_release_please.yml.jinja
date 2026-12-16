@@ -6,6 +6,9 @@ on:
       - master
   pull_request: {}
 
+permissions:
+  contents: read
+
 env:
   UV_HTTP_TIMEOUT: 60
   UV_HTTP_RETRIES: 5
@@ -55,7 +58,7 @@ jobs:
           password: ${{"{{"}} secrets.GITHUB_TOKEN {{"}}"}}
 
       - name: Build and push Docker image
-        uses: iloveitaly/github-action-railpack@master
+        uses: iloveitaly/github-action-railpack@f4c3d22446c5bda92261727f3dbb352eadeab7a3 # master
         with:
           push: true
           platforms: linux/amd64,linux/arm64
@@ -89,13 +92,14 @@ jobs:
         with:
           # full history so `gitleaks git` in `just lint` can scan every commit
           fetch-depth: 0
+          persist-credentials: false
       - uses: jdx/mise-action@v5
         env:
           MISE_ENV: ci
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - run: uv sync
+      - run: uv sync --locked
       - run: just lint
 
   build:
@@ -105,6 +109,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@v5
         with:
           bootstrap: true
@@ -112,7 +118,7 @@ jobs:
 {% if include_postgres %}
       - run: docker compose up -d --wait
 {% endif %}
-      - run: uv sync
+      - run: uv sync --locked
 
       # `uv run` prefix is required since the venv is not activated
 
