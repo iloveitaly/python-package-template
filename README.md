@@ -27,7 +27,7 @@ Here are the key tools and features provided:
 2. **Justfile**. Provides commands for setting up (`just setup`) and cleaning (`just clean`) the project environment. CLI projects also include `just install_editable` to install the checkout globally and update existing mise installations.
 3. **GitHub Actions.** Repo metadata sync, package build and publish.
 4. **Dependabot.** Weekly updates for GitHub Actions, uv, and Docker Compose.
-5. **VS Code Settings.** Formatting, import completion, and the ty and Ruff extension recommendations.
+5. **VS Code Settings.** Ruff formatting/fix-on-save, ty language server configuration, and the ty and Ruff extension recommendations.
 6. **ty.** Strict type checking in `ty.toml`, including the opt-in rules, and a `py.typed` marker so downstream checkers see the published types.
 7. **CLI Script Hook.** Remove if you aren't publishing a package with a CLI.
 8. **LLM IDE Rules.** Optional setup for better AI-assisted development with GitHub Copilot, Cursor, etc. `just setup` explodes `instructions.md` into IDE-specific rule files and refreshes ignore entries when that file is present.
