@@ -15,9 +15,9 @@ _message_after_copy: |
 
     1. Put machine-specific env vars in mise.local.toml. `just setup` copies mise.local.example.toml when that file is missing.{% if not include_postgres %} No database or cache configuration was included.{% endif %}
     2. Activate mise in your shell if it is not already (`mise activate zsh`).
-    3. Set GH_TOKEN on GH actions{% if include_postgres %}
-    4. docker-compose.yml includes PostgreSQL and Redis. Remove it if you don't need it (you'll also have to update the github workflows that depend on it).{% endif %}
-    {% if add_llm_rules %}6. LLM IDE rules have been added to improve AI-assisted development.{% endif %}
+    3. Set GH_TOKEN on GH actions{% set next_step = 4 %}{% if include_postgres %}
+    {{ next_step }}. docker-compose.yml includes PostgreSQL and Redis. Remove it if you don't need it (you'll also have to update the github workflows that depend on it).{% set next_step = next_step + 1 %}{% endif %}{% if add_llm_rules %}
+    {{ next_step }}. LLM IDE rules have been added to improve AI-assisted development.{% endif %}
 
 project_name:
   type: str
@@ -81,8 +81,8 @@ is_cli_tool:
   help: Does this project provide a CLI tool?
   default: true
 
-# /LICENSE is not listed. The static LICENSE is skipped because LICENSE.jinja
-# exists beside it; generated projects receive the rendered license.
+# /LICENSE and /.github/dependabot.yml are not listed. Static files are
+# skipped when a .jinja sibling exists; generated projects receive the rendered versions.
 _exclude:
   - TODO
   - /.git
@@ -91,6 +91,8 @@ _exclude:
   - /mise.lock
   - /metadata.json
   - /copier.yml
+  - /.github/workflows/test_template.yml
+  - /.github/workflows/actions.lock
   - "{% if not publish_docker_image %}.dockerignore{% endif %}"
 
 _tasks:

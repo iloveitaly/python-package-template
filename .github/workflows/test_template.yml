@@ -1,0 +1,115 @@
+name: Test Template
+
+on:
+  push:
+    branches:
+      - master
+  pull_request: {}
+
+permissions:
+  contents: read
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  verify-actions-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+
+  test-template:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: cli-postgres-release-please
+            include_postgres: "true"
+            is_cli_tool: "true"
+            build_workflow: release_please
+            publish_docker_image: "true"
+          - name: lib-no-postgres-release-please-matrix
+            include_postgres: "false"
+            is_cli_tool: "false"
+            build_workflow: release_please_matrix
+            publish_docker_image: "false"
+          - name: cli-no-postgres-manual-matrix
+            include_postgres: "false"
+            is_cli_tool: "true"
+            build_workflow: manual_matrix
+            publish_docker_image: "false"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          bootstrap: true
+          bootstrap_args: --update --yes
+      - name: Verify template mise.lock
+        run: mise lock --check
+      - name: Generate project from template
+        run: |
+          git config --global user.name "Template CI"
+          git config --global user.email "ci@example.com"
+          uv tool run --with jinja2_shell_extension copier@latest copy \
+            --vcs-ref=HEAD \
+            --trust \
+            --defaults \
+            -d project_name=sample-pkg \
+            -d full_name="Template CI" \
+            -d email="ci@example.com" \
+            -d github_username="testuser" \
+            -d include_postgres=${{ matrix.include_postgres }} \
+            -d is_cli_tool=${{ matrix.is_cli_tool }} \
+            -d build_workflow=${{ matrix.build_workflow }} \
+            -d publish_docker_image=${{ matrix.publish_docker_image }} \
+            . "${{ runner.temp }}/sample-pkg"
+      - name: Verify generated files and YAML
+        working-directory: ${{ runner.temp }}/sample-pkg
+        run: |
+          test -f mise.local.example.toml
+          test ! -e .envrc
+          test ! -e .env-example
+          test ! -e .github/workflows/test_template.yml
+          test ! -e .github/workflows/actions.lock
+
+          uv run --no-project --with pyyaml python -c '
+          from pathlib import Path
+          import yaml
+          for path in [".github/workflows/build_and_publish.yml", ".github/dependabot.yml"]:
+              yaml.safe_load(Path(path).read_text())
+          '
+
+          if [ "${{ matrix.include_postgres }}" = "true" ]; then
+            test -f docker-compose.yml
+            grep -q '^docker_up:' Justfile
+            grep -q 'docker-compose' .github/dependabot.yml
+            grep -q 'DATABASE_URL' mise.toml
+          else
+            test ! -e docker-compose.yml
+            ! grep -q '^docker_up:' Justfile
+            ! grep -q 'docker-compose' .github/dependabot.yml
+            ! grep -q 'DATABASE_URL' mise.toml
+          fi
+
+          if [ "${{ matrix.publish_docker_image }}" = "true" ]; then
+            test -f .dockerignore
+          else
+            test ! -e .dockerignore
+          fi
+      - name: Run setup, lint, and tests in generated project
+        working-directory: ${{ runner.temp }}/sample-pkg
+        run: |
+          just setup
+          test -f mise.local.toml
+          uv sync --locked
+          just lint
+          just test
+          if [ "${{ matrix.is_cli_tool }}" = "true" ]; then
+            uv run sample-pkg --version
+          fi
