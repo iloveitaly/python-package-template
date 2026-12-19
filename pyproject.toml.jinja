@@ -46,9 +46,6 @@ dev = [
 [tool.pytest]
 addopts = ["--cov", "--cov-report=term-missing", "--cov-report=html:tmp/htmlcov"]
 testpaths = ["tests"]
-filterwarnings = [
-    "ignore:Module already imported so cannot be rewritten; beautiful_traceback:pytest.PytestAssertRewriteWarning",
-]
 
 [tool.coverage.run]
 plugins = ["covdefaults"]
