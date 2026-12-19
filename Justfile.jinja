@@ -1,4 +1,4 @@
-{% raw %}
+{% raw -%}
 # Line recipes and [script] recipes both use zsh with strict mode.
 set shell := ["zsh", "-euo", "pipefail", "-c"]
 set script-interpreter := ["zsh", "-euo", "pipefail"]
@@ -13,10 +13,10 @@ setup:
     # Calling the CLI tool installs a .pth file into the virtualenv for nice tracebacks
     uv run beautiful-traceback
     # Keep IDE-specific rule files and ignore entries in sync with instructions.md
-    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores; fi
+    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores all; fi
 
-{% endraw %}
-{% if is_cli_tool %}
+{% endraw -%}
+{% if is_cli_tool -%}
 # Install this checkout globally in editable mode, including existing mise environments.
 # Re-run after mise upgrades, which replace the editable installation.
 [script]
@@ -55,8 +55,8 @@ install_editable:
         command -v "$cli"
     done
 
-{% endif %}
-{% if include_postgres %}
+{% endif -%}
+{% if include_postgres -%}
 # Start docker services
 docker_up:
     docker compose up -d --wait
@@ -64,9 +64,8 @@ docker_up:
 docker_down:
     docker compose down
 
-{% endif %}
-{% raw %}
-
+{% endif -%}
+{% raw -%}
 # Switch stale mise backends, upgrade tool versions and python dependencies, and optionally bump pyproject.toml constraints
 [script]
 [arg("bump_constraints", long="bump-constraints", value="true", help="Bump pyproject.toml minimum constraints using uv-bump")]
@@ -84,14 +83,14 @@ upgrade bump_constraints="false":
     # Re-explode local instructions.md. Do not re-download; download's default repo
     # is not the python-package-prompts repo this template copies from, and a
     # download would replace project-specific edits.
-    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores; fi
+    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores all; fi
 
     if [ "{{bump_constraints}}" = "true" ]; then
         echo "Bumping pyproject.toml minimum constraints with uv-bump..."
         uvx uv-bump -v
     fi
 
-
+# Run tests
 test:
     uv run pytest -v
 
