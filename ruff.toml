@@ -16,8 +16,8 @@ force-exclude = true
 preview = true
 # I, ISC, UP, C4, B: style and bug rules
 # ANN, PYI: require annotations and modern typing forms
-# PGH003: disallow blanket `# type: ignore` comments
-extend-select = ["I", "ISC", "UP", "C4", "B", "ANN", "PYI", "PGH003"]
+# blanket-type-ignore: disallow blanket `# type: ignore` comments
+extend-select = ["I", "ISC", "UP", "C4", "B", "ANN", "PYI", "blanket-type-ignore"]
 
 [lint.isort]
 section-order = [

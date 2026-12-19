@@ -126,7 +126,7 @@ jobs:
           password: ${{"{{"}} secrets.GITHUB_TOKEN {{"}}"}}
 
       - name: Build and push Docker image
-        uses: iloveitaly/github-action-railpack@f4c3d22446c5bda92261727f3dbb352eadeab7a3 # master
+        uses: iloveitaly/github-action-railpack@v1
         with:
           push: true
           platforms: linux/amd64,linux/arm64
